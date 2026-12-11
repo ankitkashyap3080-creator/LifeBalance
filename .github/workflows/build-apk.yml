@@ -33,6 +33,7 @@ jobs:
         run: |
           cd extracted/LifeBalance_Android_Studio_Project
           printf '\ntasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach { kotlinOptions { jvmTarget = "17" } }\n' >> app/build.gradle
+          printf '\nandroid { compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 } }\n' >> app/build.gradle
           gradle assembleDebug
 
       - name: Upload APK
