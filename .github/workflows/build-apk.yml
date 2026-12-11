@@ -5,18 +5,23 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - '.github/workflows/build-apk.yml'
       - 'LifeBalance_Android_Studio_Project.zip'
+      - '.github/workflows/build-apk.yml'
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract project
-        run: unzip -q LifeBalance_Android_Studio_Project.zip -d extracted
+      - name: Extract Android project
+        run: |
+          mkdir -p extracted
+          unzip -q LifeBalance_Android_Studio_Project.zip -d extracted
+          test -f extracted/settings.gradle
+          test -f extracted/app/build.gradle
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -31,14 +36,12 @@ jobs:
 
       - name: Build APK
         run: |
-          cd extracted/LifeBalance_Android_Studio_Project
-          printf '\ntasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach { kotlinOptions { jvmTarget = "17" } }\n' >> app/build.gradle
-          printf '\nandroid { compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 } }\n' >> app/build.gradle
+          cd extracted
           gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: LifeBalance-APK
-          path: extracted/LifeBalance_Android_Studio_Project/app/build/outputs/apk/debug/app-debug.apk
-          
+          path: extracted/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
